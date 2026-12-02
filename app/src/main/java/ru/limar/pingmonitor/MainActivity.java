@@ -324,6 +324,20 @@ public final class MainActivity extends Activity {
         catch(NumberFormatException ignored){}
         throw new IllegalArgumentException("Допустимое значение: "+min+"–"+max);
     }
+    private void showDonation() {
+        android.webkit.WebView content = new android.webkit.WebView(this);
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(content)
+            .setPositiveButton("Закрыть", null).create();
+        dialog.setOnDismissListener(ignored -> {
+            if (content.getParent() instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) content.getParent()).removeView(content);
+            }
+            content.destroy();
+        });
+        content.loadUrl("file:///android_asset/wadi-donation.html");
+        dialog.show();
+    }
+
     private void settings() {
         LinearLayout box=vertical();box.setPadding(dp(20),dp(6),dp(20),dp(6));
         EditText interval=numeric(box,"Пауза между циклами, с (2–3600)",config.interval);
@@ -339,6 +353,7 @@ public final class MainActivity extends Activity {
         box.addView(button("Import / Export",this::transferMenu));
         box.addView(button("Тема оформления",this::chooseTheme));
         box.addView(button("Справка и ограничения",this::help));
+        box.addView(button("Поддержать разработку",this::showDonation));
         box.addView(button("Сбросить статистику",()->{
             if(MonitorService.alive){alert("Сначала остановите мониторинг.");return;}
             new AlertDialog.Builder(this).setMessage("Удалить всю статистику? Адреса и их порядок сохранятся.")
